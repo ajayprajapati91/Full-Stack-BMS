@@ -64,7 +64,8 @@ export class LoginComponent implements OnInit{
       if (res && res.token) {
         // Store token
         this.myLocalStorage.setItem('authToken', 'Bearer ' + res.token);
-
+        this.myLocalStorage.setItem('email',res.email)
+        console.log('email',res.email)
         // Decode JWT to get role
         let payload;
         try {
@@ -76,18 +77,27 @@ export class LoginComponent implements OnInit{
         }
 
         // Get the first role from roles array
-        const role = payload.roles && payload.roles.length > 0 
-          ? payload.roles[0].replace('ROLE_', '').toUpperCase() 
+        const role = payload.role && payload.role.length > 0
+          ? payload.role[0].replace('ROLE_', '').toUpperCase() 
           : 'UNKNOWN';
 
         this.myLocalStorage.setItem('userRole', role);
         console.log('Logged in as role:', role);
 
-          // Get expiration
-        const expUnix = payload.exp; // exp is usually in seconds
-        const expDate = new Date(expUnix * 1000); // convert to milliseconds
+        const expUnix = payload.exp;
+        const expDate = new Date(expUnix * 1000);
         console.log('Token expires at:', expDate.toLocaleString());
 
+        // const loginEmail = this.myForm.value.email as string;
+        // this.myApiService.getAll().subscribe({
+        //   next: (users: any[]) => {
+        //     const me = users.find((u: any) => u.email === loginEmail);
+        //     if (me?.id != null) {
+        //       this.myLocalStorage.setItem('userId', String(me.id));
+        //     }
+        //   },
+        //   error: () => {},
+        // });
 
         // Redirect based on role
         switch (role) {

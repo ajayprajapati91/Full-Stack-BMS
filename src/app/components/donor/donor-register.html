@@ -1,0 +1,64 @@
+<div class="donor-inner donor-form-panel">
+  <h1 class="donor-page-title">Register as donor</h1>
+  <p class="donor-page-lead">All fields are required. You must be 18+ and at least 40 kg.</p>
+
+  <p class="donor-hint" *ngIf="userIdDisplay != null">
+    Linked <strong>user ID: {{ userIdDisplay }}</strong> — sent with this form from your login.
+  </p>
+  <p class="donor-hint warn" *ngIf="userIdDisplay == null">
+    User ID missing. Log out, sign in again, then return here so we can link your donor record.
+  </p>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="donor-reg-form">
+    <label class="donor-field">
+      <span>Blood group</span>
+      <select class="donor-input" formControlName="bloodGroup">
+        <option *ngFor="let g of bloodGroups" [value]="g">{{ formatBloodGroup(g) }}</option>
+      </select>
+    </label>
+
+    <label class="donor-field">
+      <span>Full name</span>
+      <input class="donor-input" type="text" formControlName="name" placeholder="As on your ID" autocomplete="name" />
+    </label>
+
+    <label class="donor-field">
+      <span>Age</span>
+      <input class="donor-input" type="number" formControlName="age" min="18" placeholder="18 or older" />
+    </label>
+
+    <label class="donor-field">
+      <span>Gender</span>
+      <select class="donor-input" formControlName="gender">
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+      </select>
+    </label>
+
+    <label class="donor-field">
+      <span>Weight (kg)</span>
+      <input class="donor-input" type="number" formControlName="weight" min="40" step="0.1" />
+    </label>
+
+    <label class="donor-field">
+      <span>Height (cm)</span>
+      <input class="donor-input" type="number" formControlName="height" min="1" step="0.1" />
+    </label>
+
+    <label class="donor-field">
+      <span>City</span>
+      <select class="donor-input" formControlName="city">
+        <option *ngFor="let c of cityOptions" [value]="c">{{ c }}</option>
+      </select>
+    </label>
+
+    <div class="donor-form-actions">
+      <button class="donor-btn donor-btn-primary" type="submit" [disabled]="submitting || form.invalid">
+        {{ submitting ? 'Saving…' : 'Submit registration' }}
+      </button>
+    </div>
+
+    <div class="donor-form-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+  </form>
+</div>

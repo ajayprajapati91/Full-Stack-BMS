@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { UserCrudService } from '../../services/user-crud.service';
 import { FormControl,FormGroup, Validators } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-register',
@@ -56,13 +57,9 @@ export class RegisterComponent {
   }
 
   onSubmit(): void {
-  console.log(this.myForm.value);
-  console.log(this.myForm.valid);
-  
   this.errorMessage = '';
   this.successMessage = '';
 
-  // Read directly from the form
   const gender = this.myForm.get('gender')?.value;
   const city = this.myForm.get('city')?.value;
   const role = this.myForm.get('role')?.value;
@@ -74,38 +71,36 @@ export class RegisterComponent {
     return;
   }
 
-  if (!gender || !city) {
-    this.errorMessage = 'Please select gender and city.';
+  if (!gender || !city || !role) {
+    this.errorMessage = 'Please select gender, city, and role.';
     return;
   }
 
   this.submitting = true;
+  const fullName = this.myForm.get('fullName')?.value?.trim() ?? '';
+  const email = this.myForm.get('email')?.value?.trim() ?? '';
+
   this.userCrud
     .register({
-      fullName: this.myForm.get('fullName')?.value.trim(),
-      email: this.myForm.get('email')?.value.trim(),
+      fullName,
+      email,
+      username: email,
       phone: this.myForm.get('phone')?.value.trim(),
       gender: gender,
       city: city,
-      role:role,
+      role: role,
       password: password,
     })
     .subscribe({
-      next: (user) => { 
-       
-        console.log("registerd")
-         this.successMessage = 'Registration successful. Please login.';
-        
-        // Save user info in localStorage
-    localStorage.setItem('currentUser', JSON.stringify({
-      fullName: user.fullName,
-      email: user.email
-    }));
-    //
+      next: () => {
+        this.successMessage = 'Registration successful. Please login.';
+        localStorage.setItem(
+          'currentUser',
+          JSON.stringify({ fullName, email })
+        );
         this.submitting = false;
-         alert('Registered successfully');
+        alert('Registration successful. You can log in now.');
         this.router.navigate(['/login']);
-        
       },
       error: (err: unknown) => {
         this.submitting = false;

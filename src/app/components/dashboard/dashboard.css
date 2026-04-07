@@ -178,6 +178,28 @@
   color: rgba(255, 255, 255, 0.7);
 }
 
+.admin-tool-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 440px;
+}
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.state.loading {
+  padding: 16px 20px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
 /* Table */
 .ctable-wrap {
   padding: 10px;

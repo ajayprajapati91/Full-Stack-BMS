@@ -1,0 +1,51 @@
+<div class="donor-inner donor-profile-panel">
+  <h1 class="donor-page-title">My donor profile</h1>
+  <p class="donor-page-lead">Data loaded from your donor record after registration.</p>
+
+  <div class="donor-state loading" *ngIf="loading">Loading your profile…</div>
+
+  <div class="donor-state error" *ngIf="!loading && loadError">
+    <p>{{ loadError }}</p>
+    <div class="donor-cta-row donor-cta-below">
+      <button type="button" class="donor-btn donor-btn-secondary">Retry</button>
+      <a class="donor-btn donor-btn-primary" routerLink="/donor/register">Register as donor</a>
+    </div>
+  </div>
+
+  <div class="donor-table-wrap" *ngIf="!loading && profile">
+    <table class="donor-data-table" aria-label="Donor profile details">
+      <thead>
+        <tr>
+          <th>Donor ID</th>
+          <th>User ID</th>
+          <th>Name</th>
+          <th>Blood group</th>
+          <th>Age</th>
+          <th>Gender</th>
+          <th>Weight (kg)</th>
+          <th>Height</th>
+          <th>City</th>
+          <th>Status</th>
+          <th>Last donation</th>
+          <th>Donations</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{{ profile.donorId }}</td>
+          <td>{{ profile.userId }}</td>
+          <td>{{ profile.name }}</td>
+          <td>{{ formatBloodGroup(profile.bloodGroup) }}</td>
+          <td>{{ profile.age }}</td>
+          <td>{{ profile.gender }}</td>
+          <td>{{ profile.weight }}</td>
+          <td>{{ profile.height }}</td>
+          <td>{{ profile.city }}</td>
+          <td>{{ profile.status || '—' }}</td>
+          <td>{{ formatLastDonation(profile.lastDonationDate) }}</td>
+          <td>{{ donationCount(profile) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

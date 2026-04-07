@@ -1,98 +1,50 @@
-/* Container */
-.ctable {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 20px;
-  font-family: 'Segoe UI', sans-serif;
+.profile-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.profile-card {
+  width: 350px;
+  padding: 25px;
+  border-radius: 15px;
   background: #ffffff;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  text-align: center;
 }
 
-/* Header */
-.ctable thead {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  color: #fff;
-}
-
-.ctable th {
-  padding: 14px;
-  text-align: left;
-  font-size: 14px;
-  letter-spacing: 0.5px;
-}
-
-/* Body */
-.ctable td {
-  padding: 12px 14px;
-  font-size: 14px;
-  color: #333;
-  border-bottom: 1px solid #eee;
-}
-
-/* Row hover effect */
-.ctable tbody tr {
-  transition: all 0.3s ease;
-}
-
-.ctable tbody tr:hover {
-  background-color: #f5f7ff;
-  transform: scale(1.01);
-  cursor: pointer;
-}
-
-/* Alternate row color */
-.ctable tbody tr:nth-child(even) {
-  background-color: #fafafa;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .ctable thead {
-    display: none;
-  }
-
-  .ctable, 
-  .ctable tbody, 
-  .ctable tr, 
-  .ctable td {
-    display: block;
-    width: 100%;
-  }
-
-  .ctable tr {
-    margin-bottom: 15px;
-    background: #fff;
-    border-radius: 10px;
-    padding: 10px;
-  }
-
-  .ctable td {
-    text-align: right;
-    padding-left: 50%;
-    position: relative;
-  }
-
-  .ctable td::before {
-    content: attr(data-label);
-    position: absolute;
-    left: 15px;
-    top: 12px;
-    font-weight: bold;
-    text-align: left;
-    color: #666;
-  }
-}
-
-
-h2 {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  font-size: 28px;
-  font-weight: 600;
-  color: #333; /* Dark gray text */
+.profile-header {
   margin-bottom: 20px;
-  border-bottom: 2px solid #4CAF50; /* Green underline */
-  padding-bottom: 8px;
-  letter-spacing: 0.5px;
+}
+
+.avatar {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: #4CAF50;
+  color: white;
+  font-size: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+}
+
+.email {
+  color: gray;
+  font-size: 14px;
+}
+
+.profile-body .info {
+  margin: 15px 0;
+  text-align: left;
+}
+
+.profile-body span {
+  font-weight: bold;
+  color: #555;
+}
+
+.profile-body p {
+  margin: 5px 0 0;
 }

@@ -23,6 +23,7 @@ export class AuthService {
           if (res && res.email) {
             // save session for AuthGuard
             localStorage.setItem(this.TOKEN_KEY, res.email);
+            localStorage.setItem('email', res.email);
             observer.next(res);
           } else {
             observer.error('Invalid credentials');

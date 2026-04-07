@@ -1,198 +1,332 @@
 <div class="dash-shell">
-<header class="topbar">
-  <div class="brand">
-    <!-- <div class="brand-mark">MyApp</div> -->
-    <div class="brand-text">Admin Dashboard</div>
-  </div>
-
-  <div class="top-actions">
-    <!-- <div class="user-email" *ngIf="getToken" routerLink="/dashboard/profile">{{ loggedInEmail }}</div> -->
-    <!-- <button class="profile-btn" type="button" (click)="showProfile()">👤 Profile</button> -->
-    <button class="logout-btn" type="button" (click)="logout()">Logout</button>
-  </div>
-</header>
-
-<div class="dash-body">
-  <aside class="sidebar">
-    <div class="side-section">
-      <button class="side-btn" type="button" (click)="getAll()" [class.side-btn-active]="viewMode === 'all'">
-        Get All
-      </button>
+  <header class="topbar">
+    <div class="brand">
+      <!-- <div class="brand-mark">MyApp</div> -->
+      <div class="brand-text">Admin Dashboard</div>
     </div>
 
-    <div class="side-section">
-      
-      <div class="side-label">Get By Id</div>
-      <div class="side-input-row">
-        <input class="side-input" type="number" min="1" placeholder="Enter id" [(ngModel)]="idInput" name="idInput" />
-        <button class="side-btn side-btn-small" type="button" (click)="getById()">Get</button>
-      </div>
+    <div class="top-actions">
+      <!-- <div class="user-email" *ngIf="getToken" routerLink="/dashboard/profile">{{ loggedInEmail }}</div> -->
+      <button class="profile-btn" type="button" (click)="showProfile()">👤 Profile</button>
+      <button class="logout-btn" type="button" (click)="logout()">Logout</button>
     </div>
+  </header>
 
-    <div class="side-section">
-      <button class="side-btn danger" type="button" (click)="deleteAll()">Delete All</button>
-    </div>
-
-    <div class="side-section">
-  <button class="side-btn" type="button" (click)="downloadReport()">
-    📥 Download User Report
-  </button>
-  <div class="pagination">
-  <button (click)="currentPage = currentPage - 1" [disabled]="currentPage === 1">
-    Prev
-  </button>
-
-  <span>Page {{ currentPage }}</span>
-
-  <button 
-    (click)="currentPage = currentPage + 1"
-    [disabled]="currentPage * itemsPerPage >= records.length">
-    Next
-  </button>
-</div>
-</div>
-
-    <div class="side-footer">
-      <div class="side-hint" *ngIf="viewMode">
-        Showing {{ viewMode === 'all' ? 'all records' : ('record id ' + activeId) }}
-      </div>
-      <div class="side-hint" *ngIf="!viewMode">Use sidebar buttons to load data.</div>
-    </div>
-  </aside>
-
-  <main class="content">
-    <section class="panel">
-      <div class="panel-header">
-        <div class="panel-title">Saved Registrations</div>
-        <div class="panel-subtitle" *ngIf="records.length">Total: {{ records.length }}</div>
+  <div class="dash-body">
+    <aside class="sidebar">
+      <div class="side-section">
+        <div class="side-label">Admin tools</div>
+        <button class="side-btn" type="button" (click)="setAdminPanel('users')"
+          [class.side-btn-active]="adminPanel === 'users'">
+          User registrations
+        </button>
+        <button class="side-btn" type="button" (click)="setAdminPanel('donorApproval')"
+          [class.side-btn-active]="adminPanel === 'donorApproval'">
+          Donor approval
+        </button>
+        <button class="side-btn" type="button" (click)="setAdminPanel('bloodStock')"
+          [class.side-btn-active]="adminPanel === 'bloodStock'">
+          Blood stock
+        </button>
+        <button class="side-btn" type="button" (click)="setAdminPanel('bloodRequests'); loadBloodRequests()"
+          [class.side-btn-active]="adminPanel === 'bloodRequests'">
+          Blood requests
+        </button>
       </div>
 
-      <div class="ctable-wrap" *ngIf="paginatedRecords.length; else emptyState">
-        <table class="ctable">
-          <thead>
-            <tr>
-              <th class="col-id">ID</th>
-              <th class="col-name">Name</th>
-              <th class="col-email">Email</th>
-              <th class="col-phone">Phone</th>
-              <th class="col-gender">Gender</th>
-              <th class="col-city">City</th>
-              <th class="col-city">Role</th>
-              <th class="col-actions">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let user of paginatedRecords ;index as i" (click)='profileDetails(user.id)'>
-              <td>{{ user.id }}</td>
-              <td>{{ user.fullName }}</td>
-              <td>{{ user.email }}</td>
-              <td>{{ user.phone }}</td>
-              <td>{{ user.gender }}</td>
-              <td>{{ user.city }}</td>
-              <td>{{ user.role }}</td>
-              <td>
-                <button class="action-btn" type="button" (click)="openUpdate(user); $event.stopPropagation()">Update</button>
-                <button class="action-btn danger" type="button" (click)="openDelete(user); $event.stopPropagation()">Delete</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="side-section" *ngIf="adminPanel === 'users'">
+        <button class="side-btn" type="button" (click)="getAll()" [class.side-btn-active]="viewMode === 'all'">
+          Get All
+        </button>
       </div>
 
-      <ng-template #emptyState>
-        <div class="empty">
-          <div class="empty-title">No data loaded</div>
-          <div class="empty-sub">Click <b>Get All</b> or <b>Get By Id</b> from the sidebar.</div>
+      <div class="side-section" *ngIf="adminPanel === 'users'">
+
+        <div class="side-label">Get By Id</div>
+        <div class="side-input-row">
+          <input class="side-input" type="number" min="1" placeholder="Enter id" [(ngModel)]="idInput" name="idInput" />
+          <button class="side-btn side-btn-small" type="button" (click)="getById()">Get</button>
         </div>
-      </ng-template>
-    </section>
-    
-  </main>
-</div>
-
-
-
-<div class="cmodal-backdrop" *ngIf="showUpdateModal" (click)="cancelUpdate()">
-  <div class="cmodal" (click)="$event.stopPropagation()">
-    <div class="cmodal-header">
-      Update Record
-      <div class="cmodal-id" *ngIf="updateTarget as ut">ID: {{ ut.id }}</div>
-    </div>
-
-    <form class="cmodal-body" (ngSubmit)="saveUpdate()" #updateForm="ngForm">
-      <label class="modal-label">
-        Full Name
-        <input class="modal-input" name="uFullName" type="text" required [(ngModel)]="updateDraft.fullName" />
-      </label>
-
-      <label class="modal-label">
-        Email
-        <input class="modal-input" name="uEmail" type="email" required [(ngModel)]="updateDraft.email" />
-      </label>
-
-      <label class="modal-label">
-        Phone
-        <input class="modal-input" name="uPhone" type="tel" required [(ngModel)]="updateDraft.phone" />
-      </label>
-
-      <label class="modal-label">
-        Gender
-        <select class="modal-input" name="uGender" required [(ngModel)]="updateDraft.gender">
-          <option value="Male">Male</option>
-          <option value="Female">Female</option>
-          <option value="Other">Other</option>
-        </select>
-      </label>
-
-      <label class="modal-label">
-        City
-        <select class="modal-input" name="uCity" required [(ngModel)]="updateDraft.city">
-          <option *ngFor="let cityName of cityOptions" [value]="cityName">{{ cityName }}</option>
-        </select>
-      </label>
-
-      <label class="modal-label">
-        Password
-        <input class="modal-input" name="uPassword" type="password" placeholder="Leave blank to keep current"
-          [(ngModel)]="updateDraft.password" />
-      </label>
-
-      <div class="modal-actions">
-        <button class="btn primary" type="submit" [disabled]="!updateForm.form.valid">Save</button>
-        <button class="btn ghost" type="button" (click)="cancelUpdate()">Cancel</button>
       </div>
-    </form>
-  </div>
-</div>
 
-<div class="cmodal-backdrop" *ngIf="showDeleteModal" (click)="cancelDelete()">
-  <div class="modal small" (click)="$event.stopPropagation()">
-    <div class="cmodal-header">Confirm Delete</div>
-    <div class="cmodal-body">
-      <div class="confirm-text">Delete record <b>ID: {{ deleteTarget?.id }}</b>? This cannot be undone.</div>
-      <div class="modal-actions">
-        <button class="cbtn danger" type="button" (click)="confirmDelete()">Delete</button>
-        <button class="cbtn ghost" type="button" (click)="cancelDelete()">Cancel</button>
+      <div class="side-section" *ngIf="adminPanel === 'users'">
+        <button class="side-btn danger" type="button" (click)="deleteAll()">Delete All</button>
+      </div>
+
+      <div class="side-section" *ngIf="adminPanel === 'users'">
+        <button class="side-btn" type="button" (click)="downloadReport()">
+          📥 Download User Report
+        </button>
+        <div class="pagination">
+          <button (click)="currentPage = currentPage - 1" [disabled]="currentPage === 1">
+            Prev
+          </button>
+
+          <span>Page {{ currentPage }}</span>
+
+          <button (click)="currentPage = currentPage + 1" [disabled]="currentPage * itemsPerPage >= records.length">
+            Next
+          </button>
+        </div>
+      </div>
+
+      <div class="side-footer">
+        <div class="side-hint" *ngIf="adminPanel === 'users' && viewMode">
+          Showing {{ viewMode === 'all' ? 'all records' : ('record id ' + activeId) }}
+        </div>
+        <div class="side-hint" *ngIf="adminPanel === 'users' && !viewMode">Use sidebar buttons to load data.</div>
+        <div class="side-hint" *ngIf="adminPanel !== 'users'">Use the main panel for this tool.</div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="panel" *ngIf="adminPanel === 'donorApproval'">
+        <div class="panel-header">
+          <div class="panel-title">Donor approval</div>
+          <div class="panel-subtitle">Uses donor record ID (not user ID)</div>
+        </div>
+        <div class="admin-tool-body">
+          <label class="admin-field">
+            <span>Donor ID</span>
+            <input class="modal-input" type="number" min="1" placeholder="e.g. 1" [(ngModel)]="donorApproveId"
+              name="donorApproveId" />
+          </label>
+          <button class="btn primary" type="button" [disabled]="adminBusy" (click)="approveDonorById()">
+            Check eligibility / approve
+          </button>
+        </div>
+      </section>
+
+      <section class="panel" *ngIf="adminPanel === 'bloodStock'">
+        <div class="panel-header">
+          <div class="panel-title">Add blood stock</div>
+        </div>
+        <div class="admin-tool-body">
+          <label class="admin-field">
+            <span>Blood group</span>
+            <select class="modal-input" name="bgStock" [(ngModel)]="bloodStockDraft.bloodGroup">
+              <option *ngFor="let g of bloodGroupOptions" [value]="g">{{ g }}</option>
+            </select>
+          </label>
+          <label class="admin-field">
+            <span>Units to add</span>
+            <input class="modal-input" type="number" min="0.1" step="0.1" [(ngModel)]="bloodStockDraft.units"
+              name="unitsStock" />
+          </label>
+          <button class="btn primary" type="button" [disabled]="adminBusy" (click)="submitBloodStock()">Add to
+            stock</button>
+        </div>
+        <div class="ctable-wrap" *ngIf="bloodStockList?.length">
+          <table class="ctable">
+            <thead>
+              <tr>
+                <th>Blood Group</th>
+                <th>Units</th>
+                <th>Last Updated</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let stock of bloodStockList">
+                <td>{{ stock.bloodGroup }}</td>
+                <td>{{ stock.units }}</td>
+                <td>{{ stock.lastUpdated | date:'short' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ✅ EMPTY STATE -->
+        <div class="empty" *ngIf="!bloodStockList?.length">
+          <div class="empty-title">No stock available</div>
+        </div>
+
+      </section>
+
+      <section class="panel" *ngIf="adminPanel === 'bloodRequests'">
+        <div class="panel-header">
+          <div class="panel-title">Blood requests</div>
+          <div class="panel-subtitle">
+            <button class="side-btn side-btn-small" type="button" (click)="loadBloodRequests()"
+              [disabled]="loadingBloodRequests">Refresh</button>
+          </div>
+        </div>
+        <div class="state loading" *ngIf="loadingBloodRequests">Loading…</div>
+        <div class="ctable-wrap" *ngIf="!loadingBloodRequests && bloodRequests.length">
+          <table class="ctable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Group</th>
+                <th>Qty</th>
+                <th>Status</th>
+                <th>Hospital</th>
+                <th>Requested</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of bloodRequests">
+                <td>{{ r.bloodRequestId }}</td>
+                <td>{{ r.bloodGroup }}</td>
+                <td>{{ r.quantity }}</td>
+                <td>{{ r.status }}</td>
+                <td>{{ r.hospitalId }}</td>
+                <td>{{ r.requestDate | date:'short' }}</td>
+                <td>
+                  <button class="action-btn" type="button" [disabled]="adminBusy || r.status !== 'Pending'"
+                    (click)="approveBloodRequestRow(r.bloodRequestId)">
+                    Approve
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="empty" *ngIf="!loadingBloodRequests && !bloodRequests.length">
+          <div class="empty-title">No requests loaded</div>
+          <div class="empty-sub">Open this section from the sidebar or click Refresh.</div>
+        </div>
+      </section>
+
+      <section class="panel" *ngIf="adminPanel === 'users'">
+        <div class="panel-header">
+          <div class="panel-title">Saved Registrations</div>
+          <div class="panel-subtitle" *ngIf="records.length">
+            Total: {{ records.length }}
+            <span *ngIf="records.length > itemsPerPage">
+              · Page {{ currentPage }} of {{ userTotalPages }} ({{ itemsPerPage }} per page — use Prev/Next in the
+              sidebar)
+            </span>
+          </div>
+        </div>
+
+        <div class="ctable-wrap" *ngIf="paginatedRecords.length; else emptyState">
+          <table class="ctable">
+            <thead>
+              <tr>
+                <th class="col-id">ID</th>
+                <th class="col-name">Name</th>
+                <th class="col-email">Email</th>
+                <th class="col-phone">Phone</th>
+                <th class="col-gender">Gender</th>
+                <th class="col-city">City</th>
+                <th class="col-city">Role</th>
+                <th class="col-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let user of paginatedRecords ;index as i" (click)='profileDetails(user.id)'>
+                <td>{{ user.id }}</td>
+                <td>{{ user.fullName }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.phone }}</td>
+                <td>{{ user.gender }}</td>
+                <td>{{ user.city }}</td>
+                <td>{{ user.role }}</td>
+                <td>
+                  <button class="action-btn" type="button"
+                    (click)="openUpdate(user); $event.stopPropagation()">Update</button>
+                  <button class="action-btn danger" type="button"
+                    (click)="openDelete(user); $event.stopPropagation()">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ng-template #emptyState>
+          <div class="empty">
+            <div class="empty-title">No data loaded</div>
+            <div class="empty-sub">Click <b>Get All</b> or <b>Get By Id</b> from the sidebar.</div>
+          </div>
+        </ng-template>
+      </section>
+
+
+    </main>
+  </div>
+
+
+
+  <div class="cmodal-backdrop" *ngIf="showUpdateModal" (click)="cancelUpdate()">
+    <div class="cmodal" (click)="$event.stopPropagation()">
+      <div class="cmodal-header">
+        Update Record
+        <div class="cmodal-id" *ngIf="updateTarget as ut">ID: {{ ut.id }}</div>
+      </div>
+
+      <form class="cmodal-body" (ngSubmit)="saveUpdate()" #updateForm="ngForm">
+        <label class="modal-label">
+          Full Name
+          <input class="modal-input" name="uFullName" type="text" required [(ngModel)]="updateDraft.fullName" />
+        </label>
+
+        <label class="modal-label">
+          Email
+          <input class="modal-input" name="uEmail" type="email" required [(ngModel)]="updateDraft.email" />
+        </label>
+
+        <label class="modal-label">
+          Phone
+          <input class="modal-input" name="uPhone" type="tel" required [(ngModel)]="updateDraft.phone" />
+        </label>
+
+        <label class="modal-label">
+          Gender
+          <select class="modal-input" name="uGender" required [(ngModel)]="updateDraft.gender">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+
+        <label class="modal-label">
+          City
+          <select class="modal-input" name="uCity" required [(ngModel)]="updateDraft.city">
+            <option *ngFor="let cityName of cityOptions" [value]="cityName">{{ cityName }}</option>
+          </select>
+        </label>
+
+        <label class="modal-label">
+          Password
+          <input class="modal-input" name="uPassword" type="password" placeholder="Leave blank to keep current"
+            [(ngModel)]="updateDraft.password" />
+        </label>
+
+        <div class="modal-actions">
+          <button class="btn primary" type="submit" [disabled]="!updateForm.form.valid">Save</button>
+          <button class="btn ghost" type="button" (click)="cancelUpdate()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="cmodal-backdrop" *ngIf="showDeleteModal" (click)="cancelDelete()">
+    <div class="modal small" (click)="$event.stopPropagation()">
+      <div class="cmodal-header">Confirm Delete</div>
+      <div class="cmodal-body">
+        <div class="confirm-text">Delete record <b>ID: {{ deleteTarget?.id }}</b>? This cannot be undone.</div>
+        <div class="modal-actions">
+          <button class="cbtn danger" type="button" (click)="confirmDelete()">Delete</button>
+          <button class="cbtn ghost" type="button" (click)="cancelDelete()">Cancel</button>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<div class="toast" *ngIf="toastText" [class.toast-success]="toastKind === 'success'"
-  [class.toast-error]="toastKind === 'error'">
-  {{ toastText }}
-</div>
+  <div class="toast" *ngIf="toastText" [class.toast-success]="toastKind === 'success'"
+    [class.toast-error]="toastKind === 'error'">
+    {{ toastText }}
+  </div>
 
 
-<div *ngIf="showDeleteModal" class="delete-modal-backdrop">
-  <div class="delete-modal-card">
-    <h4>Confirm Delete</h4>
-    <p>Are you sure you want to delete {{ deleteTarget?.fullName }}?</p>
-    <div class="buttons">
-      <button class="btn btn-danger" (click)="confirmDelete()">Delete</button>
-      <button class="btn btn-secondary" (click)="cancelDelete()">Cancel</button>
+  <div *ngIf="showDeleteModal" class="delete-modal-backdrop">
+    <div class="delete-modal-card">
+      <h4>Confirm Delete</h4>
+      <p>Are you sure you want to delete {{ deleteTarget?.fullName }}?</p>
+      <div class="buttons">
+        <button class="btn btn-danger" (click)="confirmDelete()">Delete</button>
+        <button class="btn btn-secondary" (click)="cancelDelete()">Cancel</button>
+      </div>
     </div>
   </div>
-</div>
-
-

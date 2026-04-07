@@ -23,11 +23,31 @@ export class StorageServices {
   }
 
   getUserRole(): string | null {
-  const token = this.getItem('authToken');
-  if (!token) return null;
+  //   const token = this.getItem('authToken');
+  // if (!token) return null;
 
-  const decoded: any = jwtDecode(token);
-  return decoded.role;
+  // const decoded: any = jwtDecode(token);
+  // return decoded.role;
+  const raw = this.getItem('authToken');
+  if (!raw) return null;
+  const token = raw.replace(/^Bearer\s+/i, '');
+  try {
+    const decoded: any = jwtDecode(token);
+    return decoded.role;
+  } catch {
+    return null;
+  }
+}
+
+  getUserId(): number | null {
+    const raw = this.getItem('userId');
+    if (!raw) return null;
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+
+  getUserEmail(): string | null {
+  return localStorage.getItem('email'); // set this during login
 }
   
 }

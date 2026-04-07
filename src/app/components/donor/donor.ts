@@ -6,16 +6,17 @@ import { StorageServices } from '../../services/storage.services';
   selector: 'app-donor',
   standalone: false,
   templateUrl: './donor.html',
-  styleUrl: './donor.css',
+  styleUrls: ['./donor.css'],
 })
 export class Donor {
    myRoute = inject(Router)
    myStorage=inject(StorageServices)
 
  logout(): void {
-    this.myStorage.removeItem('authToken')
-    alert("You have successfully logout")
-    this.myRoute.navigate(['/login'])
-    // this.auth.logout();
+    this.myStorage.removeItem('authToken');
+    this.myStorage.removeItem('userId');
+    this.myStorage.removeItem('userRole');
+    alert('You have successfully logged out');
+    this.myRoute.navigate(['/login']);
   }
 }

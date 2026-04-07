@@ -1,26 +1,41 @@
-<h2>Profile</h2>
+<div class="profile-container" *ngIf="user">
+  <div class="profile-card">
 
-        <table class="ctable">
-          <thead>
-            <tr>
-              <th class="col-id">ID</th>
-              <th class="col-name">Name</th>
-              <th class="col-email">Email</th>
-              <th class="col-phone">Phone</th>
-              <th class="col-gender">Gender</th>
-              <th class="col-city">City</th>
-             
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngIf="user && user.id">
-              <td>{{ user.id }}</td>
-              <td>{{ user.fullName }}</td>
-              <td>{{ user.email }}</td>
-              <td>{{ user.phone }}</td>
-              <td>{{ user.gender }}</td>
-              <td>{{ user.city }}</td>
-             
-            </tr>
-          </tbody>
-        </table>
+    <div class="profile-header">
+      <div class="avatar">
+        {{ user.fullName?.charAt(0) }}
+      </div>
+      <h2>{{ user.fullName }}</h2>
+      <p class="email">{{ user.email }}</p>
+    </div>
+
+    <div class="profile-body">
+      <div class="info">
+        <span>📞 Phone</span>
+        <p>{{ user.phone }}</p>
+      </div>
+
+      <div class="info">
+        <span>⚧ Gender</span>
+        <p>{{ user.gender }}</p>
+      </div>
+
+      <div class="info">
+        <span>📍 City</span>
+        <p>{{ user.city }}</p>
+      </div>
+
+      <div class="info">
+        <span>✉️ Email</span>
+        <p>{{ user.email }}</p>
+      </div>
+
+      <div class="info">
+        <span>🔰 Role</span>
+        <p>{{ user.role }}</p>
+      </div>
+    </div>
+
+
+  </div>
+</div>

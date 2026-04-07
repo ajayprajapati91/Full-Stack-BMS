@@ -2,6 +2,8 @@ import { Component, inject, OnInit } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 import { CrudUser } from '../../models/crud-user.model';
 import { UpdateUserDto, UserCrudService } from '../../services/user-crud.service';
+import { AdminService, BloodRequestRow } from '../../services/admin.service';
+import { DONOR_BLOOD_GROUPS } from '../../services/donor-api.service';
 import { Router } from '@angular/router';
 import { StorageServices } from '../../services/storage.services';
 
@@ -54,25 +56,178 @@ export class DashboardComponent implements OnInit {
 
   currentPage = 1;
   itemsPerPage = 5;
+
+  adminPanel: 'users' | 'donorApproval' | 'bloodStock' | 'bloodRequests' = 'users';
+  donorApproveId: number | null = null;
+  bloodStockDraft = { bloodGroup: DONOR_BLOOD_GROUPS[0], units: 1 };
+  readonly bloodGroupOptions = [...DONOR_BLOOD_GROUPS];
+  bloodRequests: BloodRequestRow[] = [];
+  loadingBloodRequests = false;
+  adminBusy = false;
+
+  bloodStockList: any[] = [];
   
 get paginatedRecords() {
   const start = (this.currentPage - 1) * this.itemsPerPage;
   return this.records.slice(start, start + this.itemsPerPage);
 }
+
+  get userTotalPages(): number {
+    return Math.max(1, Math.ceil(this.records.length / this.itemsPerPage));
+  }
   constructor(
     private readonly userCrud: UserCrudService,
-    private readonly auth: AuthService
+    private readonly auth: AuthService,
+    private readonly adminService: AdminService
   ) {}
 
   ngOnInit(): void {
     this.Token = this.auth.getToken();
+    this.getAll();
+    this.loadStock();
+  }
+ 
+  router = inject(Router);
+userService = inject(UserCrudService);
+storage= inject(StorageServices);
+
+
+
+  showProfile() {
+ const email = this.storage.getUserEmail();// get number now
+ console.log("EMAIL:", email);
+  if (!email) {
+    alert('Not logged in');
+    return;
   }
 
+  // fetch user data
+  this.userService.getUserProfileByEmail(email).subscribe({
+    next: (user) => {
+      localStorage.setItem('currentProfile', JSON.stringify(user));
+      this.router.navigate(['/profile']);
+    },
+    error: (err) => {
+      console.error('Failed to load profile', err);
+      alert('Unable to load profile');
+    }
+  });
+}
+
+ loadStock() {
+  this.userService.getBloodStock().subscribe(res => {
+    this.bloodStockList = res;
+  });
+ }
+
   logout(): void {
-    this.myStorage.removeItem('authToken')
-    alert("You have successfully logout")
-    this.myRoute.navigate(['/login'])
-    // this.auth.logout();
+    this.myStorage.removeItem('authToken');
+    this.myStorage.removeItem('userId');
+    this.myStorage.removeItem('userRole');
+    alert('You have successfully logged out');
+    this.myRoute.navigate(['/login']);
+  }
+
+  setAdminPanel(panel: typeof this.adminPanel): void {
+    this.adminPanel = panel;
+    if (panel === 'users') {
+      this.currentPage = 1;
+      this.getAll();
+    }
+  }
+
+  
+
+  approveDonorById(): void {
+    const id = this.donorApproveId;
+    if (id == null || id <= 0) {
+      this.showToast('Enter a valid donor ID.', 'error');
+      return;
+    }
+    this.adminBusy = true;
+    this.adminService.approveDonor(id).subscribe({
+      next: (msg) => {
+        this.adminBusy = false;
+        this.showToast(msg || 'Donor eligibility updated.', 'success');
+      },
+      error: () => {
+        this.adminBusy = false;
+        this.showToast('Donor approval request failed.', 'error');
+      },
+    });
+  }
+
+submitBloodStock(): void {
+  const u = this.bloodStockDraft.units;
+
+  // ✅ validation
+  if (!Number.isFinite(u) || u <= 0) {
+    this.showToast('Enter valid units.', 'error');
+    return;
+  }
+
+  this.adminBusy = true;
+
+  this.adminService
+    .addBloodStock({
+      bloodGroup: this.bloodStockDraft.bloodGroup,
+      units: u
+    })
+    .subscribe({
+      next: (res) => {
+        this.adminBusy = false;
+
+        // ✅ show success
+        this.showToast('Stock updated successfully.', 'success');
+
+        // ✅ IMPORTANT: reload table
+        this.loadStock();
+
+        // ✅ reset form
+        // this.bloodStockDraft = {
+        //   bloodGroup: '',
+        //   units: 0
+        // };
+      },
+      error: (err) => {
+        this.adminBusy = false;
+        console.error(err);
+
+        this.showToast('Failed to add blood stock.', 'error');
+      }
+    });
+}
+
+  loadBloodRequests(): void {
+    this.loadingBloodRequests = true;
+    this.adminService.getBloodRequests().subscribe({
+      next: (rows) => {
+        this.bloodRequests = rows ?? [];
+        this.loadingBloodRequests = false;
+        if (!this.bloodRequests.length) {
+          this.showToast('No blood requests found.', 'error');
+        }
+      },
+      error: () => {
+        this.loadingBloodRequests = false;
+        this.showToast('Failed to load blood requests.', 'error');
+      },
+    });
+  }
+
+  approveBloodRequestRow(id: number): void {
+    this.adminBusy = true;
+    this.adminService.approveBloodRequest(id).subscribe({
+      next: (msg) => {
+        this.adminBusy = false;
+        this.showToast(msg || 'Request updated.', 'success');
+        this.loadBloodRequests();
+      },
+      error: () => {
+        this.adminBusy = false;
+        this.showToast('Approve request failed.', 'error');
+      },
+    });
   }
 
   private showToast(message: string, kind: ToastKind): void {
@@ -89,11 +244,12 @@ get paginatedRecords() {
   getAll(): void {
     this.userCrud.getAll().subscribe({
       next: (users) => {
-        console.log(users)
-        this.records = users;
+        const list = Array.isArray(users) ? users : [];
+        this.records = list;
         this.viewMode = 'all';
         this.activeId = '';
-        if (!users.length) {
+        this.currentPage = 1;
+        if (!list.length) {
           this.showToast('No registrations found yet.', 'error');
         }
       },
@@ -265,4 +421,6 @@ get paginatedRecords() {
     }
   });
 }
+
+
 }

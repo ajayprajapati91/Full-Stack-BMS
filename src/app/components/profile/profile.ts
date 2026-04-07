@@ -26,16 +26,20 @@ export class Profile implements OnInit {
       this.myId = params.get('id');
       console.log('User ID:', this.myId);
 
-      // ✅ API call AFTER ID is available
+      
       this.myService.getById(this.myId).subscribe((resp: any) => {
         console.log('API Response:', resp);
 
-        this.user = resp; // ✅ IMPORTANT
+        this.user = resp; 
 
-        this.changeDetector.detectChanges(); // optional
+        this.changeDetector.detectChanges(); 
       });
 
     });
+
+  const data = localStorage.getItem('currentProfile');
+  if (!data) return;
+  this.user = JSON.parse(data);
 
   }
 }
